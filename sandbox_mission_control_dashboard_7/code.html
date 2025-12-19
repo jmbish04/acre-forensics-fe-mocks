@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sandbox Mission Control</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "primary-dark": "#15a6c4",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21", 
+                        "surface-dark": "#16262a",
+                        "terminal-bg": "#09090b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 5px;
+            border: 2px solid #111e21;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #345d65; 
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-slate-300 font-display h-screen w-screen overflow-hidden flex flex-col selection:bg-primary/30 selection:text-white">
+<header class="h-14 shrink-0 flex items-center justify-between border-b border-white/5 bg-[#111f22] px-4 z-20 shadow-sm relative">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-white">
+<div class="size-8 rounded-lg bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center border border-white/10">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">deployed_code</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-white text-sm font-bold leading-none tracking-tight">Sandbox-8291</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+<span class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Running</span>
+<span class="text-[10px] text-slate-500">• 00:42:15</span>
+</div>
+</div>
+</div>
+<button class="ml-6 hidden md:flex items-center gap-2 px-3 h-8 bg-surface-dark border border-white/5 rounded-md hover:border-white/20 transition-colors text-xs text-slate-400 group">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-slate-300 transition-colors" style="font-size: 16px;">search</span>
+<span>Search files or commands...</span>
+<span class="ml-4 px-1.5 py-0.5 rounded bg-white/5 text-[10px] border border-white/5 font-mono">⌘K</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex gap-2">
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-primary text-[#111f22] text-xs font-bold hover:bg-primary-dark transition-colors shadow-[0_0_15px_-3px_rgba(25,195,230,0.3)]">
+<span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+<span>Deploy</span>
+</button>
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-surface-dark border border-white/10 text-white text-xs font-medium hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">share</span>
+<span>Share</span>
+</button>
+<div class="h-8 w-px bg-white/10 mx-1"></div>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors" title="Restart Environment">
+<span class="material-symbols-outlined" style="font-size: 18px;">restart_alt</span>
+</button>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 hover:border-rose-500/30 transition-colors" title="Stop Instance">
+<span class="material-symbols-outlined" style="font-size: 18px;">power_settings_new</span>
+</button>
+</div>
+<div class="ml-2 h-8 w-8 rounded-full bg-cover bg-center ring-2 ring-white/5" data-alt="User profile avatar gradient" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+</div>
+</header>
+<main class="flex flex-1 overflow-hidden relative">
+<div class="flex-1 flex flex-col min-w-[400px] border-r border-white/5 relative bg-terminal-bg group/terminal">
+<div class="flex items-center justify-between px-4 py-2 bg-terminal-bg border-b border-white/5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono text-slate-500">Terminal 1 (root)</span>
+</div>
+<div class="flex gap-1 opacity-0 group-hover/terminal:opacity-100 transition-opacity">
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Clear">
+<span class="material-symbols-outlined text-[16px] block">delete</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Copy All">
+<span class="material-symbols-outlined text-[16px] block">content_copy</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Split Pane">
+<span class="material-symbols-outlined text-[16px] block">splitscreen</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Maximize">
+<span class="material-symbols-outlined text-[16px] block">open_in_full</span>
+</button>
+</div>
+</div>
+<div class="flex-1 p-4 font-mono text-sm overflow-y-auto" style="line-height: 1.6;">
+<div class="text-slate-400">Welcome to Sandbox-8291 (Ubuntu 22.04 LTS)</div>
+<div class="text-slate-500 mb-4">System load: 0.22, 0.14, 0.08  |  Memory: 42% used</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">docker-compose up -d</span>
+</div>
+<div class="pl-4 border-l-2 border-white/5 mb-4 text-slate-400">
+<div>Creating network 'sandbox_default' with the default driver</div>
+<div>Creating sandbox_db_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_redis_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_api_1 ... <span class="text-emerald-400">done</span></div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">npm run seed</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>&gt; app@1.0.0 seed</div>
+<div>&gt; node scripts/seed.js</div>
+<br/>
+<div>Seeding database...</div>
+<div class="text-blue-400">ℹ Processed 142 users</div>
+<div class="text-blue-400">ℹ Processed 500 posts</div>
+<div class="text-emerald-400">✔ Seeding complete</div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">curl -I localhost:3000/health</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>HTTP/1.1 200 OK</div>
+<div>X-Powered-By: Express</div>
+<div>Content-Type: application/json; charset=utf-8</div>
+<div>Content-Length: 15</div>
+<div>ETag: W/"f-S0uR1"</div>
+<div>Date: Mon, 25 Oct 2023 14:02:31 GMT</div>
+<div>Connection: keep-alive</div>
+</div>
+<div class="flex items-center">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="inline-block w-2.5 h-5 ml-1 bg-slate-400 cursor-blink"></span>
+</div>
+</div>
+</div>
+<div class="w-1 bg-[#111e21] hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors group z-10">
+<div class="h-8 w-1 rounded-full bg-white/10 group-hover:bg-primary/50"></div>
+</div>
+<div class="w-[55%] flex flex-col bg-background-dark min-w-[320px]">
+<div class="flex items-center justify-between px-2 pt-2 border-b border-white/5 bg-[#142226]">
+<div class="flex gap-6 px-4">
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Logs</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Processes</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Files</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-primary text-white pb-3 pt-2 relative group">
+<span class="text-xs font-bold tracking-wide transition-colors flex items-center gap-1">
+                        AI Assist 
+                        <span class="bg-primary/20 text-primary text-[9px] px-1 rounded-sm">BETA</span>
+</span>
+<div class="absolute inset-0 bg-primary/5 rounded-t-lg opacity-100 scale-100 transition-transform"></div>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Settings</span>
+</button>
+</div>
+<div class="pb-2 pr-2">
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="flex flex-1 flex-col overflow-hidden bg-[#0b1214] relative">
+<div class="h-10 border-b border-white/5 bg-[#111e21] flex items-center justify-between px-4 shrink-0 z-10 shadow-sm">
+<div class="flex items-center gap-2 text-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.4)]"></span>
+<span class="text-slate-300 font-medium">AI Agent Active</span>
+<span class="text-slate-600">|</span>
+<span class="text-slate-500">Context: </span>
+<span class="text-primary/80 font-mono">sandbox-8291</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-[10px] bg-white/5 hover:bg-white/10 text-slate-400 px-2 py-1 rounded border border-white/5 transition-colors">Clear History</button>
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar" id="chat-container">
+<div class="flex justify-center my-4">
+<span class="text-[10px] uppercase tracking-widest text-slate-600 bg-white/5 px-3 py-1 rounded-full border border-white/5">Session Started • Today 10:23 AM</span>
+</div>
+<div class="flex gap-4 max-w-3xl">
+<div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 shrink-0 mt-1">
+<span class="material-symbols-outlined text-indigo-400 text-[18px]">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="text-[11px] text-slate-500 font-medium flex items-center gap-2">
+                            Sandbox Assistant <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-1 rounded">AI</span>
+</div>
+<div class="bg-[#16262a] border border-white/5 p-3 rounded-r-xl rounded-bl-xl text-sm text-slate-300 shadow-sm">
+<p>Hello! I am assisting with the live environment <span class="font-mono text-primary/80">sandbox-8291</span>.</p>
+<p class="mt-2">I've noticed a spike in memory usage (42%) following the recent <span class="font-mono text-slate-400 bg-black/20 px-1 rounded">npm run seed</span> command. I can help you analyze the process tree or check logs for errors.</p>
+</div>
+</div>
+</div>
+<div class="flex gap-4 flex-row-reverse max-w-3xl ml-auto">
+<div class="w-8 h-8 rounded-full bg-cover bg-center ring-1 ring-white/10 shrink-0 mt-1" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+<div class="flex flex-col gap-1 items-end">
+<div class="text-[11px] text-slate-500 font-medium">You</div>
+<div class="bg-primary/10 border border-primary/20 p-3 rounded-l-xl rounded-br-xl text-sm text-primary-50 shadow-sm">
+<p>Can you show me the logs for the database container? I want to see if the seed script finished correctly.</p>
+</div>
+</div>
+</div>
+<div class="flex gap-4 max-w-3xl">
+<div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 shrink-0 mt-1">
+<span class="material-symbols-outlined text-indigo-400 text-[18px]">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1 w-full">
+<div class="text-[11px] text-slate-500 font-medium flex items-center gap-2">
+                            Sandbox Assistant <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-1 rounded">AI</span>
+</div>
+<div class="bg-[#16262a] border border-white/5 p-3 rounded-r-xl rounded-bl-xl text-sm text-slate-300 shadow-sm w-full">
+<p>I found the logs for <span class="font-mono text-slate-400">sandbox_db_1</span>. The seeding process seems to have completed, but there was a warning about index creation.</p>
+<div class="mt-3 bg-terminal-bg border border-white/10 rounded overflow-hidden">
+<div class="flex items-center justify-between px-3 py-1.5 border-b border-white/5 bg-[#111e21]">
+<span class="text-[10px] text-slate-500 font-mono">sandbox_db_1 logs</span>
+<button class="text-[10px] text-primary hover:text-primary-dark flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[12px]">terminal</span> Run in Terminal
+                                    </button>
+</div>
+<div class="p-2 font-mono text-xs text-slate-400 leading-relaxed overflow-x-auto">
+<div>2023-10-25 14:02:10 <span class="text-blue-400">INFO</span>  db: ready for connections</div>
+<div>2023-10-25 14:02:15 <span class="text-blue-400">INFO</span>  CREATE TABLE users ...</div>
+<div>2023-10-25 14:02:18 <span class="text-amber-400">WARN</span>  index "idx_users_email" creation delayed (lock wait)</div>
+<div>2023-10-25 14:02:20 <span class="text-emerald-400">SUCCESS</span> 142 records inserted</div>
+</div>
+</div>
+<p class="mt-3">To verify the current table state, you can run this SQL check via the CLI:</p>
+<div class="mt-2 flex items-center gap-2 bg-[#09090b] p-2 rounded border border-white/10 font-mono text-xs group hover:border-white/20 transition-colors">
+<span class="text-pink-400">$</span>
+<span class="text-slate-300 flex-1">docker exec -it sandbox_db_1 psql -U postgres -c "\dt"</span>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-primary/20 hover:bg-primary/30 text-primary px-2 py-0.5 rounded text-[10px] border border-primary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">play_arrow</span> Run
+                                </button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-4 flex-row-reverse max-w-3xl ml-auto">
+<div class="w-8 h-8 rounded-full bg-cover bg-center ring-1 ring-white/10 shrink-0 mt-1" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+<div class="flex flex-col gap-1 items-end">
+<div class="text-[11px] text-slate-500 font-medium">You</div>
+<div class="bg-primary/10 border border-primary/20 p-3 rounded-l-xl rounded-br-xl text-sm text-primary-50 shadow-sm">
+<p>The index lock is worrying. Wipe the database and restart it.</p>
+</div>
+</div>
+</div>
+<div class="flex gap-4 max-w-3xl">
+<div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 shrink-0 mt-1">
+<span class="material-symbols-outlined text-indigo-400 text-[18px]">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="text-[11px] text-slate-500 font-medium flex items-center gap-2">
+                            Sandbox Assistant <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-1 rounded">AI</span>
+</div>
+<div class="bg-[#16262a] border border-white/5 p-3 rounded-r-xl rounded-bl-xl text-sm text-slate-300 shadow-sm">
+<div class="border-l-2 border-rose-500 pl-3 py-1 mb-2 bg-rose-500/5 -mx-3 px-3">
+<div class="flex items-center gap-2 text-rose-400 font-bold text-xs mb-1">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+                                    DESTRUCTIVE ACTION
+                                </div>
+<p class="text-xs text-rose-200/80">This will permanently delete all data in the <span class="font-mono">sandbox_db_1</span> volume.</p>
+</div>
+<p>I can perform a hard reset on the database container. Please confirm you want to proceed with the following command:</p>
+<div class="mt-2 bg-[#09090b] p-3 rounded border border-rose-900/50 font-mono text-xs text-rose-300">
+                                docker-compose rm -fsv db &amp;&amp; docker-compose up -d db
+                            </div>
+<div class="mt-3 flex gap-2">
+<button class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Confirm &amp; Run
+                                </button>
+<button class="bg-white/5 hover:bg-white/10 text-slate-400 border border-white/5 px-3 py-1.5 rounded text-xs font-medium transition-colors">
+                                    Cancel
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-white/5 bg-[#111e21] shrink-0 z-20">
+<div class="flex gap-2 mb-3 overflow-x-auto custom-scrollbar pb-1">
+<button class="shrink-0 text-[10px] bg-[#16262a] hover:bg-[#1f363b] border border-white/5 hover:border-primary/30 text-slate-400 hover:text-primary px-3 py-1.5 rounded-full transition-all">
+                        Explain last log line
+                    </button>
+<button class="shrink-0 text-[10px] bg-[#16262a] hover:bg-[#1f363b] border border-white/5 hover:border-primary/30 text-slate-400 hover:text-primary px-3 py-1.5 rounded-full transition-all">
+                        Check system health
+                    </button>
+<button class="shrink-0 text-[10px] bg-[#16262a] hover:bg-[#1f363b] border border-white/5 hover:border-primary/30 text-slate-400 hover:text-primary px-3 py-1.5 rounded-full transition-all">
+                        List active ports
+                    </button>
+</div>
+<div class="relative bg-[#0b1214] border border-white/10 rounded-lg focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+<textarea class="w-full bg-transparent border-none text-sm text-slate-200 placeholder-slate-600 focus:ring-0 resize-none py-3 px-3 pr-12 min-h-[44px]" placeholder="Ask AI about logs, errors, or run commands..." rows="1"></textarea>
+<div class="absolute right-2 bottom-1.5 flex items-center gap-1">
+<button class="p-1.5 text-slate-500 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Attach Context">
+<span class="material-symbols-outlined text-[18px]">add_link</span>
+</button>
+<button class="p-1.5 text-primary hover:text-white bg-primary/10 hover:bg-primary rounded transition-colors">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+<div class="text-[10px] text-slate-600 mt-2 flex justify-between px-1">
+<span>AI can make mistakes. Verify critical commands.</span>
+<span>Model: Cloudflare-Llama-3-70b</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="h-8 bg-[#0b1416] border-t border-white/5 flex items-center justify-between px-3 text-[11px] text-slate-500 select-none shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">memory</span>
+<span>CPU: 12%</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">storage</span>
+<span>RAM: 1.4GB / 4GB</span>
+</div>
+<div class="w-px h-3 bg-white/10"></div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">hard_drive</span>
+<span>Disk: 12%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500/20 flex items-center justify-center">
+<span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+</span>
+<span class="text-emerald-500">Online</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">network_check</span>
+<span>24ms</span>
+</div>
+<div class="text-slate-600">v2.4.1</div>
+</div>
+</footer>
+<div class="absolute bottom-12 right-6 flex items-center gap-3 p-3 bg-surface-dark border border-white/10 rounded-lg shadow-2xl animate-in slide-in-from-bottom-5 fade-in duration-300 z-50 max-w-sm hidden">
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-semibold text-white">Container Updated</p>
+<p class="text-xs text-slate-400">Sandbox-8291 successfully reloaded configuration.</p>
+</div>
+<button class="ml-2 text-slate-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</body></html>

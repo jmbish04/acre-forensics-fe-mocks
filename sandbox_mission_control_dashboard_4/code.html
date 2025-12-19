@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sandbox Mission Control</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "primary-dark": "#15a6c4",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21", 
+                        "surface-dark": "#16262a",
+                        "terminal-bg": "#09090b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for that "IDE" feel */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 5px;
+            border: 2px solid #111e21;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #345d65; 
+        }
+        
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-slate-300 font-display h-screen w-screen overflow-hidden flex flex-col selection:bg-primary/30 selection:text-white">
+<!-- Top Navigation Bar -->
+<header class="h-14 shrink-0 flex items-center justify-between border-b border-white/5 bg-[#111f22] px-4 z-20 shadow-sm relative">
+<!-- Left: Branding & Environment -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-white">
+<div class="size-8 rounded-lg bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center border border-white/10">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">deployed_code</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-white text-sm font-bold leading-none tracking-tight">Sandbox-8291</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+<span class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Running</span>
+<span class="text-[10px] text-slate-500">• 00:42:15</span>
+</div>
+</div>
+</div>
+<!-- Command Palette Trigger -->
+<button class="ml-6 hidden md:flex items-center gap-2 px-3 h-8 bg-surface-dark border border-white/5 rounded-md hover:border-white/20 transition-colors text-xs text-slate-400 group">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-slate-300 transition-colors" style="font-size: 16px;">search</span>
+<span>Search files or commands...</span>
+<span class="ml-4 px-1.5 py-0.5 rounded bg-white/5 text-[10px] border border-white/5 font-mono">⌘K</span>
+</button>
+</div>
+<!-- Right: Actions & User -->
+<div class="flex items-center gap-3">
+<div class="flex gap-2">
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-primary text-[#111f22] text-xs font-bold hover:bg-primary-dark transition-colors shadow-[0_0_15px_-3px_rgba(25,195,230,0.3)]">
+<span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+<span>Deploy</span>
+</button>
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-surface-dark border border-white/10 text-white text-xs font-medium hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">share</span>
+<span>Share</span>
+</button>
+<div class="h-8 w-px bg-white/10 mx-1"></div>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors" title="Restart Environment">
+<span class="material-symbols-outlined" style="font-size: 18px;">restart_alt</span>
+</button>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 hover:border-rose-500/30 transition-colors" title="Stop Instance">
+<span class="material-symbols-outlined" style="font-size: 18px;">power_settings_new</span>
+</button>
+</div>
+<div class="ml-2 h-8 w-8 rounded-full bg-cover bg-center ring-2 ring-white/5" data-alt="User profile avatar gradient" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex flex-1 overflow-hidden relative">
+<!-- Left Pane: Terminal (xterm.js style) -->
+<div class="flex-1 flex flex-col min-w-[400px] border-r border-white/5 relative bg-terminal-bg group/terminal">
+<!-- Terminal Toolbar -->
+<div class="flex items-center justify-between px-4 py-2 bg-terminal-bg border-b border-white/5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono text-slate-500">Terminal 1 (root)</span>
+</div>
+<div class="flex gap-1 opacity-0 group-hover/terminal:opacity-100 transition-opacity">
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Clear">
+<span class="material-symbols-outlined text-[16px] block">delete</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Copy All">
+<span class="material-symbols-outlined text-[16px] block">content_copy</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Split Pane">
+<span class="material-symbols-outlined text-[16px] block">splitscreen</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Maximize">
+<span class="material-symbols-outlined text-[16px] block">open_in_full</span>
+</button>
+</div>
+</div>
+<!-- Terminal Content -->
+<div class="flex-1 p-4 font-mono text-sm overflow-y-auto" style="line-height: 1.6;">
+<div class="text-slate-400">Welcome to Sandbox-8291 (Ubuntu 22.04 LTS)</div>
+<div class="text-slate-500 mb-4">System load: 0.22, 0.14, 0.08 | Memory: 42% used</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">docker-compose up -d</span>
+</div>
+<div class="pl-4 border-l-2 border-white/5 mb-4 text-slate-400">
+<div>Creating network 'sandbox_default' with the default driver</div>
+<div>Creating sandbox_db_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_redis_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_api_1 ... <span class="text-emerald-400">done</span></div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">npm run seed</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>&gt; app@1.0.0 seed</div>
+<div>&gt; node scripts/seed.js</div>
+<br/>
+<div>Seeding database...</div>
+<div class="text-blue-400">ℹ Processed 142 users</div>
+<div class="text-blue-400">ℹ Processed 500 posts</div>
+<div class="text-emerald-400">✔ Seeding complete</div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">curl -I localhost:3000/health</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>HTTP/1.1 200 OK</div>
+<div>X-Powered-By: Express</div>
+<div>Content-Type: application/json; charset=utf-8</div>
+<div>Content-Length: 15</div>
+<div>ETag: W/"f-S0uR1"</div>
+<div>Date: Mon, 25 Oct 2023 14:02:31 GMT</div>
+<div>Connection: keep-alive</div>
+</div>
+<div class="flex items-center">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="inline-block w-2.5 h-5 ml-1 bg-slate-400 cursor-blink"></span>
+</div>
+</div>
+</div>
+<!-- Splitter Handle (Visual) -->
+<div class="w-1 bg-[#111e21] hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors group z-10">
+<div class="h-8 w-1 rounded-full bg-white/10 group-hover:bg-primary/50"></div>
+</div>
+<!-- Right Pane: Control Panel -->
+<div class="w-[55%] flex flex-col bg-background-dark min-w-[320px]">
+<!-- Tabs Header -->
+<div class="flex items-center justify-between px-2 pt-2 border-b border-white/5 bg-[#142226]">
+<div class="flex gap-6 px-4">
+<button class="flex flex-col items-center justify-center border-b-[2px] border-primary text-white pb-3 pt-2 relative group">
+<span class="text-xs font-bold tracking-wide">Logs</span>
+<div class="absolute inset-0 bg-primary/5 rounded-t-lg opacity-100 scale-100 transition-transform"></div>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Processes</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Files</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors flex items-center gap-1">
+                            AI Assist 
+                            <span class="bg-primary/20 text-primary text-[9px] px-1 rounded-sm">BETA</span>
+</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Settings</span>
+</button>
+</div>
+<div class="pb-2 pr-2">
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Tab Content: Logs -->
+<div class="flex flex-col flex-1 overflow-hidden bg-background-dark">
+<!-- Filter Toolbar -->
+<div class="flex items-center justify-between p-3 border-b border-white/5 bg-[#111e21]">
+<div class="flex gap-2 overflow-x-auto no-scrollbar">
+<div class="flex h-7 items-center justify-center gap-x-2 rounded px-3 bg-[#244147] border border-transparent hover:border-primary/30 cursor-pointer transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+<span class="text-white text-xs font-medium">Error</span>
+<span class="text-white/50 text-[10px] ml-1">2</span>
+</div>
+<div class="flex h-7 items-center justify-center gap-x-2 rounded px-3 bg-[#18282c] border border-white/5 hover:bg-[#244147] cursor-pointer transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+<span class="text-slate-300 text-xs font-medium">Warning</span>
+</div>
+<div class="flex h-7 items-center justify-center gap-x-2 rounded px-3 bg-[#18282c] border border-white/5 hover:bg-[#244147] cursor-pointer transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-slate-300 text-xs font-medium">Info</span>
+</div>
+</div>
+<div class="relative">
+<span class="absolute left-2.5 top-1.5 text-slate-500 material-symbols-outlined" style="font-size: 14px;">filter_list</span>
+<input class="h-7 w-48 pl-8 pr-2 bg-[#0d1618] border border-white/10 rounded text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary/50" placeholder="Filter logs..." type="text"/>
+</div>
+</div>
+<!-- Log Stream -->
+<div class="flex-1 overflow-y-auto p-0 font-mono text-xs">
+<!-- Log Entry -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:30.155</div>
+<div class="shrink-0 w-16 text-emerald-400 font-bold select-none">INFO</div>
+<div class="text-slate-300 break-all">[Worker-1] Connected to Redis stream "events"</div>
+</div>
+<!-- Log Entry (Warning) -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] bg-amber-500/5 group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:30.412</div>
+<div class="shrink-0 w-16 text-amber-400 font-bold select-none">WARN</div>
+<div class="text-amber-100 break-all">Memory usage &gt; 85% on node-2. Consider scaling up.</div>
+<div class="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-slate-500 text-[16px] cursor-pointer">bug_report</span>
+</div>
+</div>
+<!-- Log Entry -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:30.881</div>
+<div class="shrink-0 w-16 text-emerald-400 font-bold select-none">INFO</div>
+<div class="text-slate-300 break-all">GET /api/v1/users/me 200 45ms</div>
+</div>
+<!-- Log Entry -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:31.002</div>
+<div class="shrink-0 w-16 text-emerald-400 font-bold select-none">INFO</div>
+<div class="text-slate-300 break-all">Database transaction committed successfully (ID: #8921)</div>
+</div>
+<!-- Log Entry (Error) -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] bg-rose-500/5 group border-l-2 border-l-rose-500">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:35.201</div>
+<div class="shrink-0 w-16 text-rose-400 font-bold select-none">ERROR</div>
+<div class="text-rose-100 break-all">
+                            Unhandled Rejection at: Promise [object Promise]. Reason: Error: Connection timed out<br/>
+<span class="text-slate-500 block mt-1 pl-2 border-l border-white/10">at ClientRequest.&lt;anonymous&gt; (/app/node_modules/axios/lib/adapters/http.js:231:11)</span>
+</div>
+<div class="ml-auto opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+<button class="bg-rose-500/20 text-rose-300 text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-wider hover:bg-rose-500/30">Debug with AI</button>
+</div>
+</div>
+<!-- Log Entry -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:36.104</div>
+<div class="shrink-0 w-16 text-emerald-400 font-bold select-none">INFO</div>
+<div class="text-slate-300 break-all">Retrying connection in 5000ms...</div>
+</div>
+<!-- Log Entry -->
+<div class="flex gap-3 px-4 py-2 hover:bg-white/5 border-b border-white/[0.02] group">
+<div class="text-slate-600 w-24 shrink-0 select-none">14:02:41.104</div>
+<div class="shrink-0 w-16 text-emerald-400 font-bold select-none">INFO</div>
+<div class="text-slate-300 break-all">Connection re-established.</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer / Status Bar -->
+<footer class="h-8 bg-[#0b1416] border-t border-white/5 flex items-center justify-between px-3 text-[11px] text-slate-500 select-none shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">memory</span>
+<span>CPU: 12%</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">storage</span>
+<span>RAM: 1.4GB / 4GB</span>
+</div>
+<div class="w-px h-3 bg-white/10"></div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">hard_drive</span>
+<span>Disk: 12%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500/20 flex items-center justify-center">
+<span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+</span>
+<span class="text-emerald-500">Online</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">network_check</span>
+<span>24ms</span>
+</div>
+<div class="text-slate-600">v2.4.1</div>
+</div>
+</footer>
+<!-- Toast Notification (Absolute) -->
+<div class="absolute bottom-12 right-6 flex items-center gap-3 p-3 bg-surface-dark border border-white/10 rounded-lg shadow-2xl animate-in slide-in-from-bottom-5 fade-in duration-300 z-50 max-w-sm">
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-semibold text-white">Container Updated</p>
+<p class="text-xs text-slate-400">Sandbox-8291 successfully reloaded configuration.</p>
+</div>
+<button class="ml-2 text-slate-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</body></html>

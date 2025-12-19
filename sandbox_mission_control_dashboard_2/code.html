@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sandbox Mission Control</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "primary-dark": "#15a6c4",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21", 
+                        "surface-dark": "#16262a",
+                        "terminal-bg": "#09090b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 5px;
+            border: 2px solid #111e21;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #345d65; 
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-slate-300 font-display h-screen w-screen overflow-hidden flex flex-col selection:bg-primary/30 selection:text-white">
+<header class="h-14 shrink-0 flex items-center justify-between border-b border-white/5 bg-[#111f22] px-4 z-20 shadow-sm relative">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-white">
+<div class="size-8 rounded-lg bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center border border-white/10">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">deployed_code</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-white text-sm font-bold leading-none tracking-tight">Sandbox-8291</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+<span class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Running</span>
+<span class="text-[10px] text-slate-500">• 00:42:15</span>
+</div>
+</div>
+</div>
+<button class="ml-6 hidden md:flex items-center gap-2 px-3 h-8 bg-surface-dark border border-white/5 rounded-md hover:border-white/20 transition-colors text-xs text-slate-400 group">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-slate-300 transition-colors" style="font-size: 16px;">search</span>
+<span>Search files or commands...</span>
+<span class="ml-4 px-1.5 py-0.5 rounded bg-white/5 text-[10px] border border-white/5 font-mono">⌘K</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex gap-2">
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-primary text-[#111f22] text-xs font-bold hover:bg-primary-dark transition-colors shadow-[0_0_15px_-3px_rgba(25,195,230,0.3)]">
+<span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+<span>Deploy</span>
+</button>
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-surface-dark border border-white/10 text-white text-xs font-medium hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">share</span>
+<span>Share</span>
+</button>
+<div class="h-8 w-px bg-white/10 mx-1"></div>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors" title="Restart Environment">
+<span class="material-symbols-outlined" style="font-size: 18px;">restart_alt</span>
+</button>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 hover:border-rose-500/30 transition-colors" title="Stop Instance">
+<span class="material-symbols-outlined" style="font-size: 18px;">power_settings_new</span>
+</button>
+</div>
+<div class="ml-2 h-8 w-8 rounded-full bg-cover bg-center ring-2 ring-white/5" data-alt="User profile avatar gradient" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+</div>
+</header>
+<main class="flex flex-1 overflow-hidden relative">
+<div class="flex-1 flex flex-col min-w-[400px] border-r border-white/5 relative bg-terminal-bg group/terminal">
+<div class="flex items-center justify-between px-4 py-2 bg-terminal-bg border-b border-white/5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono text-slate-500">Terminal 1 (root)</span>
+</div>
+<div class="flex gap-1 opacity-0 group-hover/terminal:opacity-100 transition-opacity">
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Clear">
+<span class="material-symbols-outlined text-[16px] block">delete</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Copy All">
+<span class="material-symbols-outlined text-[16px] block">content_copy</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Split Pane">
+<span class="material-symbols-outlined text-[16px] block">splitscreen</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Maximize">
+<span class="material-symbols-outlined text-[16px] block">open_in_full</span>
+</button>
+</div>
+</div>
+<div class="flex-1 p-4 font-mono text-sm overflow-y-auto" style="line-height: 1.6;">
+<div class="text-slate-400">Welcome to Sandbox-8291 (Ubuntu 22.04 LTS)</div>
+<div class="text-slate-500 mb-4">System load: 0.22, 0.14, 0.08  |  Memory: 42% used</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">docker-compose up -d</span>
+</div>
+<div class="pl-4 border-l-2 border-white/5 mb-4 text-slate-400">
+<div>Creating network 'sandbox_default' with the default driver</div>
+<div>Creating sandbox_db_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_redis_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_api_1 ... <span class="text-emerald-400">done</span></div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">npm run seed</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>&gt; app@1.0.0 seed</div>
+<div>&gt; node scripts/seed.js</div>
+<br/>
+<div>Seeding database...</div>
+<div class="text-blue-400">ℹ Processed 142 users</div>
+<div class="text-blue-400">ℹ Processed 500 posts</div>
+<div class="text-emerald-400">✔ Seeding complete</div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">curl -I localhost:3000/health</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>HTTP/1.1 200 OK</div>
+<div>X-Powered-By: Express</div>
+<div>Content-Type: application/json; charset=utf-8</div>
+<div>Content-Length: 15</div>
+<div>ETag: W/"f-S0uR1"</div>
+<div>Date: Mon, 25 Oct 2023 14:02:31 GMT</div>
+<div>Connection: keep-alive</div>
+</div>
+<div class="flex items-center">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="inline-block w-2.5 h-5 ml-1 bg-slate-400 cursor-blink"></span>
+</div>
+</div>
+</div>
+<div class="w-1 bg-[#111e21] hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors group z-10">
+<div class="h-8 w-1 rounded-full bg-white/10 group-hover:bg-primary/50"></div>
+</div>
+<div class="w-[55%] flex flex-col bg-background-dark min-w-[320px]">
+<div class="flex items-center justify-between px-2 pt-2 border-b border-white/5 bg-[#142226]">
+<div class="flex gap-6 px-4">
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Logs</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Processes</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-primary text-white pb-3 pt-2 relative group">
+<span class="text-xs font-bold tracking-wide">Files</span>
+<div class="absolute inset-0 bg-primary/5 rounded-t-lg opacity-100 scale-100 transition-transform"></div>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors flex items-center gap-1">
+                        AI Assist 
+                        <span class="bg-primary/20 text-primary text-[9px] px-1 rounded-sm">BETA</span>
+</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Settings</span>
+</button>
+</div>
+<div class="pb-2 pr-2">
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="flex flex-1 overflow-hidden bg-background-dark relative">
+<div class="w-64 flex flex-col border-r border-white/5 bg-[#0e1719] shrink-0">
+<div class="h-10 px-3 flex items-center gap-2 border-b border-white/5 bg-[#111e21]">
+<span class="material-symbols-outlined text-slate-500 text-[16px]">search</span>
+<input class="bg-transparent border-none text-xs text-slate-300 placeholder-slate-600 focus:ring-0 w-full p-0 leading-none" placeholder="Filter files..." type="text"/>
+<button class="text-slate-500 hover:text-white" title="Collapse All">
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+</button>
+<button class="text-slate-500 hover:text-white ml-1" title="New File">
+<span class="material-symbols-outlined text-[16px]">note_add</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto py-2 text-xs font-medium text-slate-400 select-none custom-scrollbar">
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-slate-500 group-hover:text-slate-400">folder</span>
+<span class="group-hover:text-slate-300">.config</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-slate-200 group">
+<span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:text-slate-300">folder_open</span>
+<span class="group-hover:text-white">src</span>
+</div>
+<div class="pl-8 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-emerald-500/80">javascript</span>
+<span class="group-hover:text-slate-300">app.js</span>
+</div>
+<div class="pl-8 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-emerald-500/80">javascript</span>
+<span class="group-hover:text-slate-300">routes.js</span>
+</div>
+<div class="pl-8 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-emerald-500/80">javascript</span>
+<span class="group-hover:text-slate-300">utils.js</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group opacity-70">
+<span class="material-symbols-outlined text-[16px] text-slate-600">folder</span>
+<span class="text-slate-500 group-hover:text-slate-400">node_modules</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-slate-500">settings</span>
+<span class="group-hover:text-slate-300">.env</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-slate-500">settings</span>
+<span class="group-hover:text-slate-300">.gitignore</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-amber-500/80">description</span>
+<span class="group-hover:text-slate-300">package.json</span>
+</div>
+<div class="px-3 py-1 bg-primary/10 text-white border-l-2 border-primary flex items-center gap-2 cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-emerald-400">javascript</span>
+<span class="font-medium text-primary-dark">server.js</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-blue-400">info</span>
+<span class="group-hover:text-slate-300">README.md</span>
+</div>
+<div class="px-3 py-1 hover:bg-white/5 flex items-center gap-2 cursor-pointer group">
+<span class="material-symbols-outlined text-[16px] text-amber-500">warning</span>
+<span class="group-hover:text-slate-300">error.log</span>
+<span class="ml-auto text-[9px] text-slate-600">12MB</span>
+</div>
+</div>
+<div class="p-2 border-t border-white/5 text-[10px] text-slate-500 flex justify-between bg-[#111e21]">
+<span>24 files</span>
+<span>16.2 MB</span>
+</div>
+</div>
+<div class="flex-1 flex flex-col bg-[#0b1214]">
+<div class="h-10 border-b border-white/5 bg-[#111e21] flex items-center justify-between px-4 shrink-0">
+<div class="flex items-center gap-2 text-xs">
+<span class="text-slate-500">sandbox-8291</span>
+<span class="text-slate-600">/</span>
+<span class="text-slate-300 font-mono">server.js</span>
+<span class="ml-2 px-1.5 py-0.5 rounded bg-white/5 text-[10px] text-slate-400 border border-white/5">1.4 KB</span>
+<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/10 text-[10px] text-amber-500 border border-amber-500/20 flex items-center gap-1" title="File system is mounted read-only">
+<span class="material-symbols-outlined text-[10px]">lock</span> Read-only
+                        </span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white transition-colors" title="Download">
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white transition-colors" title="Open in New Tab">
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white transition-colors" title="Editor Settings">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+</button>
+</div>
+</div>
+<div class="bg-[#1a1410] border-b border-amber-500/10 px-4 py-1.5 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 text-[11px] text-amber-500/90">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+<span>Warning: Large file (12MB) detected in root. Max editor file size is 5MB.</span>
+</div>
+<button class="text-[10px] text-amber-500/60 hover:text-amber-500 underline decoration-amber-500/30">Dismiss</button>
+</div>
+<div class="flex-1 overflow-auto flex font-mono text-xs leading-6 custom-scrollbar relative bg-[#0b1214]">
+<div class="w-10 py-4 text-right pr-3 text-slate-700 select-none bg-[#0e1719] border-r border-white/5 flex-shrink-0">
+<div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div>
+</div>
+<div class="p-4 text-slate-300 whitespace-pre">
+<span class="text-pink-400">const</span> <span class="text-blue-300">express</span> = <span class="text-purple-300">require</span>(<span class="text-amber-300">'express'</span>);
+<span class="text-pink-400">const</span> <span class="text-blue-300">http</span> = <span class="text-purple-300">require</span>(<span class="text-amber-300">'http'</span>);
+<span class="text-pink-400">const</span> { <span class="text-blue-300">Server</span> } = <span class="text-purple-300">require</span>(<span class="text-amber-300">'socket.io'</span>);
+<span class="text-pink-400">const</span> <span class="text-blue-300">app</span> = <span class="text-purple-300">express</span>();
+<span class="text-pink-400">const</span> <span class="text-blue-300">server</span> = <span class="text-blue-300">http</span>.<span class="text-purple-300">createServer</span>(<span class="text-blue-300">app</span>);
+<span class="text-pink-400">const</span> <span class="text-blue-300">io</span> = <span class="text-pink-400">new</span> <span class="text-purple-300">Server</span>(<span class="text-blue-300">server</span>);
+<span class="text-slate-500">// Configuration</span>
+<span class="text-pink-400">const</span> <span class="text-blue-300">PORT</span> = <span class="text-blue-300">process</span>.<span class="text-blue-300">env</span>.<span class="text-blue-300">PORT</span> || <span class="text-amber-300">3000</span>;
+<span class="text-blue-300">app</span>.<span class="text-purple-300">use</span>(<span class="text-blue-300">express</span>.<span class="text-purple-300">json</span>());
+<span class="text-blue-300">app</span>.<span class="text-purple-300">use</span>(<span class="text-blue-300">express</span>.<span class="text-purple-300">static</span>(<span class="text-amber-300">'public'</span>));
+<span class="text-blue-300">app</span>.<span class="text-purple-300">get</span>(<span class="text-amber-300">'/health'</span>, (<span class="text-blue-300">req</span>, <span class="text-blue-300">res</span>) =&gt; {
+  <span class="text-blue-300">res</span>.<span class="text-purple-300">json</span>({ 
+    <span class="text-blue-300">status</span>: <span class="text-amber-300">'ok'</span>, 
+    <span class="text-blue-300">uptime</span>: <span class="text-blue-300">process</span>.<span class="text-purple-300">uptime</span>(),
+    <span class="text-blue-300">timestamp</span>: <span class="text-pink-400">new</span> <span class="text-purple-300">Date</span>().<span class="text-purple-300">toISOString</span>()
+  });
+});
+<span class="text-blue-300">io</span>.<span class="text-purple-300">on</span>(<span class="text-amber-300">'connection'</span>, (<span class="text-blue-300">socket</span>) =&gt; {
+  <span class="text-blue-300">console</span>.<span class="text-purple-300">log</span>(<span class="text-amber-300">'a user connected'</span>);
+  <span class="text-blue-300">socket</span>.<span class="text-purple-300">on</span>(<span class="text-amber-300">'disconnect'</span>, () =&gt; {
+    <span class="text-blue-300">console</span>.<span class="text-purple-300">log</span>(<span class="text-amber-300">'user disconnected'</span>);
+  });
+});
+<span class="text-blue-300">server</span>.<span class="text-purple-300">listen</span>(<span class="text-blue-300">PORT</span>, () =&gt; {
+  <span class="text-blue-300">console</span>.<span class="text-purple-300">log</span>(<span class="text-amber-300">`Server running on port ${PORT}`</span>);
+});
+                    </div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="h-8 bg-[#0b1416] border-t border-white/5 flex items-center justify-between px-3 text-[11px] text-slate-500 select-none shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">memory</span>
+<span>CPU: 12%</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">storage</span>
+<span>RAM: 1.4GB / 4GB</span>
+</div>
+<div class="w-px h-3 bg-white/10"></div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">hard_drive</span>
+<span>Disk: 12%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500/20 flex items-center justify-center">
+<span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+</span>
+<span class="text-emerald-500">Online</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">network_check</span>
+<span>24ms</span>
+</div>
+<div class="text-slate-600">v2.4.1</div>
+</div>
+</footer>
+<div class="absolute bottom-12 right-6 flex items-center gap-3 p-3 bg-surface-dark border border-white/10 rounded-lg shadow-2xl animate-in slide-in-from-bottom-5 fade-in duration-300 z-50 max-w-sm hidden">
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-semibold text-white">Container Updated</p>
+<p class="text-xs text-slate-400">Sandbox-8291 successfully reloaded configuration.</p>
+</div>
+<button class="ml-2 text-slate-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</body></html>

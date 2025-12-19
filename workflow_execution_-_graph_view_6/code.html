@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Workflow Execution - Graph View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21",
+                        "surface-dark": "#111f22", // Matching the prompt's specific dark bg
+                        "surface-dark-lighter": "#1a2c30",
+                        "border-dark": "#244147",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "sans": ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2f565e; 
+        }
+        .bg-grid-pattern {
+            background-size: 20px 20px;
+            background-image: radial-gradient(circle, #244147 1px, transparent 1px);
+        }details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display overflow-hidden flex h-screen w-full">
+<aside class="w-64 flex-shrink-0 flex flex-col border-r border-border-dark bg-surface-dark h-full z-20 hidden md:flex">
+<div class="p-4 flex items-center gap-3 border-b border-border-dark">
+<div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0" data-alt="Cloudflare logo placeholder gradient" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCBNu5fVHUD8FBj2iw3GjkTNGtpGVGn_kPH8oBS3-DcQPCo_07_VqT7kau5mfAzugPlYCkhHssPr6CUqUbOB-Z9Wsm3y506MRmNvXbd9qr0kv-PYTYf8cwt9U8medyIL60O_rUDcGyOzBKAO-681KcCDyudUeiJG6bepFH41861E_1Vayq65TyDYHNNzExcY80WA9I77Ej0MxKPls_abCcVmOEbEETshiicYaEUXlZFusQK1WAIczhaAkVzqVIDKK-ebP0uqvMc50g");'></div>
+<div class="flex flex-col overflow-hidden">
+<h1 class="text-white text-base font-bold leading-none truncate">Cloudflare</h1>
+<p class="text-[#93bfc8] text-xs font-normal leading-normal truncate">Workers Workflows</p>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-2 flex-1 overflow-y-auto">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<p class="text-sm font-medium leading-normal">Overview</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-dark-lighter text-primary">
+<span class="material-symbols-outlined text-[20px] fill-1">account_tree</span>
+<p class="text-sm font-medium leading-normal">Workflows</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+<p class="text-sm font-medium leading-normal">Deployments</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<p class="text-sm font-medium leading-normal">Settings</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<p class="text-sm font-medium leading-normal">Logs</p>
+</div>
+</div>
+<div class="p-4 border-t border-border-dark">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<p class="text-sm font-medium leading-normal">Sign Out</p>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col h-full relative overflow-hidden bg-background-dark">
+<header class="flex flex-col z-10 bg-surface-dark border-b border-border-dark shadow-sm">
+<div class="flex items-center justify-between px-6 py-3 border-b border-border-dark/50">
+<div class="flex items-center gap-2 text-sm">
+<a class="text-[#93bfc8] hover:text-primary transition-colors" href="#">Workflows</a>
+<span class="text-slate-600">/</span>
+<a class="text-[#93bfc8] hover:text-primary transition-colors" href="#">OrderProcessWorkflow</a>
+<span class="text-slate-600">/</span>
+<span class="text-white font-medium">#exe_9f8a7d</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter hover:bg-[#2f4d54] border border-border-dark text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+                        Replay
+                    </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter hover:bg-[#2f4d54] border border-border-dark text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+                        Logs
+                    </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+                        Cancel
+                    </button>
+</div>
+</div>
+<div class="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-3">
+<h2 class="text-white text-xl md:text-2xl font-bold tracking-tight">Workflow Execution</h2>
+<div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="text-primary text-xs font-bold uppercase tracking-wide">Running</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-xs text-[#93bfc8]">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                            Started 2 mins ago
+                        </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">public</span>
+                            Env: Production
+                        </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                            Trigger: HTTP Request
+                        </span>
+</div>
+</div>
+<div class="w-full md:w-64 flex flex-col gap-2">
+<div class="flex justify-between text-xs font-medium text-slate-400">
+<span>Progress</span>
+<span class="text-white">45%</span>
+</div>
+<div class="h-2 w-full bg-surface-dark-lighter rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 45%"></div>
+</div>
+</div>
+</div>
+</header>
+<div class="flex-1 relative w-full h-full overflow-hidden bg-background-dark cursor-grab active:cursor-grabbing group">
+<div class="absolute inset-0 bg-grid-pattern opacity-30 pointer-events-none"></div>
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[800px] pointer-events-none">
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible">
+<defs>
+<linearGradient id="gradient-active" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:#244147;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#19c3e6;stop-opacity:1"></stop>
+</linearGradient>
+</defs>
+<path d="M 180 400 C 230 400, 230 400, 280 400" fill="none" stroke="#555" stroke-width="2"></path>
+<path d="M 480 400 C 530 400, 530 400, 580 400" fill="none" stroke="#555" stroke-width="2"></path>
+<path class="animate-pulse" d="M 580 400 C 630 400, 630 250, 680 250" fill="none" stroke="url(#gradient-active)" stroke-dasharray="6,4" stroke-width="2"></path>
+<path d="M 580 400 C 630 400, 630 550, 680 550" fill="none" stroke="#555" stroke-width="2"></path>
+<path d="M 880 250 C 930 250, 930 400, 980 400" fill="none" stroke="#334155" stroke-dasharray="4,4" stroke-width="2"></path>
+<path d="M 880 550 C 930 550, 930 400, 980 400" fill="none" stroke="#334155" stroke-dasharray="4,4" stroke-width="2"></path>
+</svg>
+<div class="absolute top-[360px] left-[20px] w-[160px] h-[80px] pointer-events-auto transform transition-transform hover:scale-105">
+<div class="w-full h-full bg-surface-dark border border-border-dark rounded-lg p-3 flex flex-col justify-between shadow-lg relative group/node">
+<div class="flex items-center gap-2">
+<div class="p-1 rounded bg-green-500/10 text-green-400">
+<span class="material-symbols-outlined text-[18px]">http</span>
+</div>
+<span class="text-white text-sm font-medium">HTTP Trigger</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="text-[10px] text-green-400 font-bold uppercase tracking-wider">Success</span>
+<span class="text-[10px] text-slate-500 font-mono">0ms</span>
+</div>
+</div>
+</div>
+<div class="absolute top-[360px] left-[280px] w-[200px] h-[80px] pointer-events-auto transform transition-transform hover:scale-105">
+<div class="w-full h-full bg-surface-dark border border-border-dark rounded-lg p-3 flex flex-col justify-between shadow-lg hover:border-primary/50 transition-colors">
+<div class="flex items-center gap-2">
+<div class="p-1 rounded bg-blue-500/10 text-blue-400">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<span class="text-white text-sm font-medium">Validate User</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="text-[10px] text-green-400 font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">check_circle</span>
+                                Success
+                            </span>
+<span class="text-[10px] text-slate-500 font-mono">230ms</span>
+</div>
+</div>
+</div>
+<div class="absolute top-[210px] left-[680px] w-[200px] h-[80px] pointer-events-auto z-10">
+<div class="relative w-full h-full">
+<div class="absolute -inset-1 bg-primary/20 rounded-lg blur-sm animate-pulse"></div>
+<div class="relative w-full h-full bg-surface-dark border border-primary ring-1 ring-white/20 rounded-lg p-3 flex flex-col justify-between shadow-xl cursor-pointer">
+<div class="flex items-center gap-2">
+<div class="p-1 rounded bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-[18px] animate-spin">sync</span>
+</div>
+<span class="text-white text-sm font-medium">Charge Payment</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="text-[10px] text-primary font-bold uppercase tracking-wider">Running...</span>
+<span class="text-[10px] text-slate-400 font-mono">1.2s</span>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute top-[510px] left-[680px] w-[200px] h-[80px] pointer-events-auto transform transition-transform hover:scale-105">
+<div class="w-full h-full bg-surface-dark border border-border-dark rounded-lg p-3 flex flex-col justify-between shadow-lg">
+<div class="flex items-center gap-2">
+<div class="p-1 rounded bg-purple-500/10 text-purple-400">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+</div>
+<span class="text-white text-sm font-medium">Check Stock</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="text-[10px] text-green-400 font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">check_circle</span>
+                                Success
+                            </span>
+<span class="text-[10px] text-slate-500 font-mono">85ms</span>
+</div>
+</div>
+</div>
+<div class="absolute top-[360px] left-[980px] w-[200px] h-[80px] pointer-events-auto opacity-60">
+<div class="w-full h-full bg-surface-dark border border-dashed border-slate-600 rounded-lg p-3 flex flex-col justify-between">
+<div class="flex items-center gap-2">
+<div class="p-1 rounded bg-slate-700/50 text-slate-400">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</div>
+<span class="text-slate-300 text-sm font-medium">Send Email</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Queued</span>
+<span class="text-[10px] text-slate-600 font-mono">--</span>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute bottom-6 right-6 flex flex-col gap-2 z-20 mr-[400px]"> 
+<button aria-label="Zoom In" class="bg-surface-dark border border-border-dark text-white p-2 rounded-lg shadow-lg hover:bg-surface-dark-lighter transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+<button aria-label="Zoom Out" class="bg-surface-dark border border-border-dark text-white p-2 rounded-lg shadow-lg hover:bg-surface-dark-lighter transition-colors">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<button aria-label="Fit View" class="bg-surface-dark border border-border-dark text-white p-2 rounded-lg shadow-lg hover:bg-surface-dark-lighter transition-colors">
+<span class="material-symbols-outlined text-[20px]">center_focus_weak</span>
+</button>
+</div>
+<div class="absolute top-6 right-6 bg-surface-dark border border-border-dark rounded-lg p-1 flex gap-1 shadow-lg z-20 mr-[400px]"> 
+<button class="px-3 py-1.5 bg-surface-dark-lighter rounded text-xs font-medium text-white shadow-sm">Graph</button>
+<button class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter/50 rounded transition-colors">List</button>
+<button class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter/50 rounded transition-colors">JSON</button>
+</div>
+<div class="absolute bottom-6 left-6 w-48 h-32 bg-surface-dark border border-border-dark rounded-lg shadow-lg overflow-hidden opacity-80 z-20 pointer-events-none hidden md:block">
+<div class="w-full h-full relative">
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-20 border border-primary/30 bg-primary/5"></div>
+<div class="absolute top-[45%] left-[10%] w-3 h-2 bg-slate-600 rounded-sm"></div>
+<div class="absolute top-[45%] left-[30%] w-3 h-2 bg-slate-600 rounded-sm"></div>
+<div class="absolute top-[30%] left-[55%] w-3 h-2 bg-primary rounded-sm animate-pulse"></div>
+<div class="absolute top-[60%] left-[55%] w-3 h-2 bg-slate-600 rounded-sm"></div>
+<div class="absolute top-[45%] left-[80%] w-3 h-2 bg-slate-700/50 rounded-sm"></div>
+</div>
+</div>
+<aside class="absolute top-0 right-0 h-full w-[400px] bg-surface-dark border-l border-border-dark shadow-2xl z-40 flex flex-col transform transition-transform duration-300">
+<div class="px-5 py-4 border-b border-border-dark flex items-start justify-between bg-surface-dark shrink-0">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h3 class="text-white font-semibold text-base">Charge Payment</h3>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary border border-primary/20 uppercase tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px] animate-spin">sync</span>
+                                Running
+                            </span>
+</div>
+<p class="text-xs text-slate-400 font-mono">step_charge_payment_01</p>
+</div>
+<button class="text-slate-400 hover:text-white transition-colors p-1 hover:bg-surface-dark-lighter rounded">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="px-5 py-3 border-b border-border-dark bg-surface-dark-lighter/20 flex gap-2 shrink-0">
+<button class="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter border border-border-dark hover:border-slate-500 hover:text-white text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">refresh</span> Retry Step
+                    </button>
+<button class="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter border border-border-dark hover:border-slate-500 hover:text-white text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">fast_forward</span> Skip Step
+                    </button>
+</div>
+<div class="flex-1 overflow-y-auto p-5 space-y-6">
+<section>
+<h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Metrics</h4>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-dark-lighter/40 p-2.5 rounded border border-border-dark/50">
+<span class="text-[10px] text-slate-400 uppercase block mb-0.5">Duration</span>
+<div class="text-sm font-mono text-white">1.2s</div>
+</div>
+<div class="bg-surface-dark-lighter/40 p-2.5 rounded border border-border-dark/50">
+<span class="text-[10px] text-slate-400 uppercase block mb-0.5">Started At</span>
+<div class="text-sm font-mono text-slate-200">10:42:35 UTC</div>
+</div>
+</div>
+</section>
+<section>
+<details class="group" open="">
+<summary class="flex items-center justify-between cursor-pointer list-none text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 select-none hover:text-slate-300 transition-colors">
+<span>Input Payload</span>
+<span class="material-symbols-outlined text-[16px] transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="bg-[#0b1213] border border-border-dark rounded-md p-3 font-mono text-[11px] overflow-x-auto text-blue-300 leading-normal shadow-inner">
+<pre>{
+  "amount": 2000,
+  "currency": "USD",
+  "method": "card_x99",
+  "customer_id": "cus_8s9d8f9s"
+}</pre>
+</div>
+</details>
+</section>
+<section>
+<details class="group">
+<summary class="flex items-center justify-between cursor-pointer list-none text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 select-none hover:text-slate-300 transition-colors">
+<span>Output Payload</span>
+<span class="material-symbols-outlined text-[16px] transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="bg-[#0b1213] border border-border-dark rounded-md p-3 font-mono text-[11px] overflow-x-auto text-green-300 shadow-inner">
+<span class="text-slate-500 italic">// Waiting for completion...</span>
+</div>
+</details>
+</section>
+<section class="flex flex-col h-64">
+<h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
+                            Step Logs
+                            <div class="flex items-center gap-1.5">
+<span class="relative flex h-1.5 w-1.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span>
+</span>
+<span class="text-[10px] text-green-400 font-medium">Live</span>
+</div>
+</h4>
+<div class="flex-1 bg-[#0b1213] border border-border-dark rounded-md p-3 font-mono text-[10px] leading-relaxed overflow-y-auto text-slate-300 shadow-inner resize-y min-h-[100px]">
+<div class="flex gap-2 border-b border-white/5 pb-0.5 mb-0.5"><span class="text-slate-600 select-none w-16 shrink-0">10:42:35.102</span> <span><span class="text-blue-400 font-bold">[INFO]</span> Starting charge process</span></div>
+<div class="flex gap-2 border-b border-white/5 pb-0.5 mb-0.5"><span class="text-slate-600 select-none w-16 shrink-0">10:42:35.250</span> <span><span class="text-blue-400 font-bold">[INFO]</span> Validating payment method</span></div>
+<div class="flex gap-2 border-b border-white/5 pb-0.5 mb-0.5"><span class="text-slate-600 select-none w-16 shrink-0">10:42:35.410</span> <span><span class="text-blue-400 font-bold">[INFO]</span> Contacting gateway (stripe)</span></div>
+<div class="flex gap-2 border-b border-white/5 pb-0.5 mb-0.5"><span class="text-slate-600 select-none w-16 shrink-0">10:42:36.100</span> <span><span class="text-yellow-400 font-bold">[WARN]</span> Gateway latency high (200ms)</span></div>
+<div class="flex gap-2"><span class="text-slate-600 select-none w-16 shrink-0">10:42:36.300</span> <span><span class="text-blue-400 font-bold">[INFO]</span> Processing transaction...</span></div>
+<div class="animate-pulse text-primary mt-1">_</div>
+</div>
+</section>
+<section>
+<h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Retry History</h4>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2 rounded bg-surface-dark-lighter/50 border border-border-dark hover:bg-surface-dark-lighter transition-colors cursor-pointer group/retry">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-red-400 bg-red-500/10 rounded p-0.5">close</span>
+<div class="flex flex-col">
+<span class="text-xs text-slate-300 font-medium">Attempt 1</span>
+<span class="text-[10px] text-slate-500">2 mins ago</span>
+</div>
+</div>
+<span class="text-[10px] text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20">Failed</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-dark-lighter border border-primary/30 shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary bg-primary/10 rounded p-0.5 animate-spin">sync</span>
+<div class="flex flex-col">
+<span class="text-xs text-white font-medium">Attempt 2</span>
+<span class="text-[10px] text-slate-500">Now</span>
+</div>
+</div>
+<span class="text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">Running</span>
+</div>
+</div>
+</section>
+</div>
+</aside>
+</div>
+</main>
+
+</body></html>

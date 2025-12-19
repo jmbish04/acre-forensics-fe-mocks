@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sandbox Mission Control</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "primary-dark": "#15a6c4",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21", 
+                        "surface-dark": "#16262a",
+                        "terminal-bg": "#09090b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 5px;
+            border: 2px solid #111e21;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #345d65; 
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-slate-300 font-display h-screen w-screen overflow-hidden flex flex-col selection:bg-primary/30 selection:text-white">
+<header class="h-14 shrink-0 flex items-center justify-between border-b border-white/5 bg-[#111f22] px-4 z-20 shadow-sm relative">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-white">
+<div class="size-8 rounded-lg bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center border border-white/10">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">deployed_code</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-white text-sm font-bold leading-none tracking-tight">Sandbox-8291</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+<span class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Running</span>
+<span class="text-[10px] text-slate-500">• 00:42:15</span>
+</div>
+</div>
+</div>
+<button class="ml-6 hidden md:flex items-center gap-2 px-3 h-8 bg-surface-dark border border-white/5 rounded-md hover:border-white/20 transition-colors text-xs text-slate-400 group">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-slate-300 transition-colors" style="font-size: 16px;">search</span>
+<span>Search files or commands...</span>
+<span class="ml-4 px-1.5 py-0.5 rounded bg-white/5 text-[10px] border border-white/5 font-mono">⌘K</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex gap-2">
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-primary text-[#111f22] text-xs font-bold hover:bg-primary-dark transition-colors shadow-[0_0_15px_-3px_rgba(25,195,230,0.3)]">
+<span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+<span>Deploy</span>
+</button>
+<button class="flex h-8 px-3 items-center justify-center gap-2 rounded-md bg-surface-dark border border-white/10 text-white text-xs font-medium hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">share</span>
+<span>Share</span>
+</button>
+<div class="h-8 w-px bg-white/10 mx-1"></div>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors" title="Restart Environment">
+<span class="material-symbols-outlined" style="font-size: 18px;">restart_alt</span>
+</button>
+<button class="flex h-8 w-8 items-center justify-center rounded-md bg-surface-dark border border-white/10 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 hover:border-rose-500/30 transition-colors" title="Stop Instance">
+<span class="material-symbols-outlined" style="font-size: 18px;">power_settings_new</span>
+</button>
+</div>
+<div class="ml-2 h-8 w-8 rounded-full bg-cover bg-center ring-2 ring-white/5" data-alt="User profile avatar gradient" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7StS1iARp8Fg4XAEo0lWwGzwhhkWvDxzCa8uQHUvzPi3-6PUeUiJLg7begobI95j4jUr_kHoj5vfcY6-gvCO2fFeizuFnkK4Mr61aOqGzu286JujAmRvqyhQUr_G1gd5oSJC-Yos12DP6CBVe98JeiWFcZzIjil1TTe_tz4WTQfofXVQEWDAlExQakcBgXOh0AXkv7swNovs0LBDFZbDL4nEEA9M2kqvqpNFSta5-0bYomS-N2aD9iCdswmmAuo431F6jBlp-QIw');"></div>
+</div>
+</header>
+<main class="flex flex-1 overflow-hidden relative">
+<div class="flex-1 flex flex-col min-w-[400px] border-r border-white/5 relative bg-terminal-bg group/terminal">
+<div class="flex items-center justify-between px-4 py-2 bg-terminal-bg border-b border-white/5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono text-slate-500">Terminal 1 (root)</span>
+</div>
+<div class="flex gap-1 opacity-0 group-hover/terminal:opacity-100 transition-opacity">
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Clear">
+<span class="material-symbols-outlined text-[16px] block">delete</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Copy All">
+<span class="material-symbols-outlined text-[16px] block">content_copy</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Split Pane">
+<span class="material-symbols-outlined text-[16px] block">splitscreen</span>
+</button>
+<button class="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded transition-colors" title="Maximize">
+<span class="material-symbols-outlined text-[16px] block">open_in_full</span>
+</button>
+</div>
+</div>
+<div class="flex-1 p-4 font-mono text-sm overflow-y-auto" style="line-height: 1.6;">
+<div class="text-slate-400">Welcome to Sandbox-8291 (Ubuntu 22.04 LTS)</div>
+<div class="text-slate-500 mb-4">System load: 0.22, 0.14, 0.08  |  Memory: 42% used</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">docker-compose up -d</span>
+</div>
+<div class="pl-4 border-l-2 border-white/5 mb-4 text-slate-400">
+<div>Creating network 'sandbox_default' with the default driver</div>
+<div>Creating sandbox_db_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_redis_1 ... <span class="text-emerald-400">done</span></div>
+<div>Creating sandbox_api_1 ... <span class="text-emerald-400">done</span></div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">npm run seed</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>&gt; app@1.0.0 seed</div>
+<div>&gt; node scripts/seed.js</div>
+<br/>
+<div>Seeding database...</div>
+<div class="text-blue-400">ℹ Processed 142 users</div>
+<div class="text-blue-400">ℹ Processed 500 posts</div>
+<div class="text-emerald-400">✔ Seeding complete</div>
+</div>
+<div class="mb-1">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="text-slate-200">curl -I localhost:3000/health</span>
+</div>
+<div class="pl-4 mb-4 text-slate-300">
+<div>HTTP/1.1 200 OK</div>
+<div>X-Powered-By: Express</div>
+<div>Content-Type: application/json; charset=utf-8</div>
+<div>Content-Length: 15</div>
+<div>ETag: W/"f-S0uR1"</div>
+<div>Date: Mon, 25 Oct 2023 14:02:31 GMT</div>
+<div>Connection: keep-alive</div>
+</div>
+<div class="flex items-center">
+<span class="text-green-400">root@sandbox:~#</span>
+<span class="inline-block w-2.5 h-5 ml-1 bg-slate-400 cursor-blink"></span>
+</div>
+</div>
+</div>
+<div class="w-1 bg-[#111e21] hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors group z-10">
+<div class="h-8 w-1 rounded-full bg-white/10 group-hover:bg-primary/50"></div>
+</div>
+<div class="w-[55%] flex flex-col bg-background-dark min-w-[320px]">
+<div class="flex items-center justify-between px-2 pt-2 border-b border-white/5 bg-[#142226]">
+<div class="flex gap-6 px-4">
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Logs</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-primary text-white pb-3 pt-2 relative group">
+<span class="text-xs font-bold tracking-wide">Processes</span>
+<div class="absolute inset-0 bg-primary/5 rounded-t-lg opacity-100 scale-100 transition-transform"></div>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Files</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors flex items-center gap-1">
+                        AI Assist 
+                        <span class="bg-primary/20 text-primary text-[9px] px-1 rounded-sm">BETA</span>
+</span>
+</button>
+<button class="flex flex-col items-center justify-center border-b-[2px] border-transparent text-slate-400 hover:text-slate-200 pb-3 pt-2 group">
+<span class="text-xs font-bold tracking-wide transition-colors">Settings</span>
+</button>
+</div>
+<div class="pb-2 pr-2">
+<button class="p-1.5 hover:bg-white/5 rounded text-slate-400 hover:text-white">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col flex-1 overflow-hidden bg-background-dark relative">
+<div class="flex items-center gap-2 p-2 border-b border-white/5 bg-[#111e21] shrink-0 z-10">
+<div class="relative flex-1 max-w-sm">
+<span class="absolute left-2 top-1.5 text-slate-500 material-symbols-outlined" style="font-size: 16px;">search</span>
+<input class="h-7 w-full pl-8 pr-2 bg-[#0d1618] border border-white/10 rounded text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary/50 font-mono transition-colors" placeholder="Filter by name or PID..." type="text"/>
+</div>
+<button class="flex items-center justify-center h-7 px-3 gap-2 rounded bg-surface-dark border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors text-xs font-medium">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+                    Refresh
+                </button>
+<div class="h-4 w-px bg-white/10 mx-2"></div>
+<div class="flex items-center gap-3 text-xs text-slate-500 font-mono">
+<span>Total: <span class="text-slate-300">28</span></span>
+<span>Running: <span class="text-emerald-400">24</span></span>
+</div>
+<div class="flex-1"></div>
+<button class="flex items-center justify-center h-7 w-7 rounded text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors" title="Settings">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+</button>
+<button class="flex items-center justify-center h-7 w-7 rounded text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors" title="Export Process List">
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+</div>
+<div class="flex-1 overflow-auto bg-[#0b1214] relative custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead class="bg-[#111e21] sticky top-0 z-10 text-[10px] font-semibold text-slate-500 font-mono uppercase tracking-wider select-none shadow-sm">
+<tr>
+<th class="px-3 py-2 border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-slate-300 group w-20">
+<div class="flex items-center gap-1">
+                                    PID
+                                    <span class="material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_downward</span>
+</div>
+</th>
+<th class="px-3 py-2 border-b border-white/5 w-1/3 cursor-pointer hover:bg-white/5 hover:text-slate-300 group">
+<div class="flex items-center gap-1">
+                                    Command
+                                    <span class="material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">unfold_more</span>
+</div>
+</th>
+<th class="px-3 py-2 border-b border-white/5 text-right cursor-pointer hover:bg-white/5 hover:text-slate-300 group">
+<div class="flex items-center justify-end gap-1">
+                                    CPU %
+                                    <span class="material-symbols-outlined text-[12px] text-slate-600 group-hover:opacity-100 transition-opacity">arrow_downward</span>
+</div>
+</th>
+<th class="px-3 py-2 border-b border-white/5 text-right cursor-pointer hover:bg-white/5 hover:text-slate-300 group">
+<div class="flex items-center justify-end gap-1">
+                                    Mem
+                                    <span class="material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">unfold_more</span>
+</div>
+</th>
+<th class="px-3 py-2 border-b border-white/5 text-right cursor-pointer hover:bg-white/5 hover:text-slate-300 group">
+<div class="flex items-center justify-end gap-1">
+                                    Uptime
+                                    <span class="material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">unfold_more</span>
+</div>
+</th>
+<th class="px-3 py-2 border-b border-white/5 text-right w-32">Actions</th>
+</tr>
+</thead>
+<tbody class="text-xs font-mono text-slate-300 divide-y divide-white/[0.03]">
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">8821</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-emerald-400 font-bold">node</span>
+<span class="text-slate-400">server.js</span>
+</div>
+<span class="text-[10px] text-slate-600 truncate max-w-[200px]">/usr/local/bin/node /app/server.js start</span>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-amber-400">42.5%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">450MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">2d 4h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">8822</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-200 font-bold">redis-server</span>
+<span class="text-slate-400">*:6379</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">2.1%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">128MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">2d 4h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">9104</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-200 font-bold">postgres</span>
+<span class="text-slate-400">sandbox_db</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">0.8%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">256MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">2d 4h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">1024</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-400 font-bold">dockerd</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">4.2%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">320MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">5d 12h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">14420</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-blue-400 font-bold">python3</span>
+<span class="text-slate-400">worker.py</span>
+</div>
+<span class="text-[10px] text-slate-600 truncate max-w-[200px]">/usr/bin/python3 ./scripts/worker.py --long-running</span>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-300">18.0%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">85MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">1h 15m</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">9999</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-200 font-bold">bash</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">0.0%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">4MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">42m</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">1</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-500 font-bold">init</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">0.0%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">1.2MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">5d 12h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 text-slate-600 cursor-not-allowed opacity-50" disabled="" title="System Process">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">404</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-200 font-bold">nginx</span>
+<span class="text-slate-400">master</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">0.1%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">14MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">5d 12h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-[#162022] transition-colors focus-within:bg-[#162022]" tabindex="0">
+<td class="px-3 py-1.5 text-slate-500">405</td>
+<td class="px-3 py-1.5">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-slate-400 font-bold">nginx</span>
+<span class="text-slate-400">worker</span>
+</div>
+</div>
+</td>
+<td class="px-3 py-1.5 text-right font-medium text-slate-400">0.4%</td>
+<td class="px-3 py-1.5 text-right text-slate-400">18MB</td>
+<td class="px-3 py-1.5 text-right text-slate-500">5d 12h</td>
+<td class="px-3 py-1.5 text-right">
+<div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="p-1 hover:bg-primary/10 rounded text-primary hover:text-primary-dark transition-colors" title="Inspect">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="p-1 hover:bg-rose-500/10 rounded text-rose-400 hover:text-rose-300 transition-colors" title="Kill Process">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<footer class="h-8 bg-[#0b1416] border-t border-white/5 flex items-center justify-between px-3 text-[11px] text-slate-500 select-none shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">memory</span>
+<span>CPU: 12%</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">storage</span>
+<span>RAM: 1.4GB / 4GB</span>
+</div>
+<div class="w-px h-3 bg-white/10"></div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">hard_drive</span>
+<span>Disk: 12%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500/20 flex items-center justify-center">
+<span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+</span>
+<span class="text-emerald-500">Online</span>
+</div>
+<div class="flex items-center gap-1.5 hover:text-slate-300 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[14px]">network_check</span>
+<span>24ms</span>
+</div>
+<div class="text-slate-600">v2.4.1</div>
+</div>
+</footer>
+<div class="absolute bottom-12 right-6 flex items-center gap-3 p-3 bg-surface-dark border border-white/10 rounded-lg shadow-2xl animate-in slide-in-from-bottom-5 fade-in duration-300 z-50 max-w-sm hidden">
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-semibold text-white">Container Updated</p>
+<p class="text-xs text-slate-400">Sandbox-8291 successfully reloaded configuration.</p>
+</div>
+<button class="ml-2 text-slate-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</body></html>

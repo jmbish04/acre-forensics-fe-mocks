@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Workflow Execution - Raw Execution Tab</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19c3e6",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#111e21",
+                        "surface-dark": "#111f22",
+                        "surface-dark-lighter": "#1a2c30",
+                        "border-dark": "#244147",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111e21; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #244147; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2f565e; 
+        }
+        .bg-grid-pattern {
+            background-size: 20px 20px;
+            background-image: radial-gradient(circle, #244147 1px, transparent 1px);
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        .json-key { color: #7dd3fc; }.json-string { color: #a7f3d0; }.json-number { color: #fca5a5; }.json-bool { color: #f9a8d4; }.json-null { color: #94a3b8; }details[open] > summary .arrow {
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display overflow-hidden flex h-screen w-full">
+<aside class="w-64 flex-shrink-0 flex flex-col border-r border-border-dark bg-surface-dark h-full z-20 hidden md:flex">
+<div class="p-4 flex items-center gap-3 border-b border-border-dark">
+<div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0" data-alt="Cloudflare logo placeholder gradient" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCBNu5fVHUD8FBj2iw3GjkTNGtpGVGn_kPH8oBS3-DcQPCo_07_VqT7kau5mfAzugPlYCkhHssPr6CUqUbOB-Z9Wsm3y506MRmNvXbd9qr0kv-PYTYf8cwt9U8medyIL60O_rUDcGyOzBKAO-681KcCDyudUeiJG6bepFH41861E_1Vayq65TyDYHNNzExcY80WA9I77Ej0MxKPls_abCcVmOEbEETshiicYaEUXlZFusQK1WAIczhaAkVzqVIDKK-ebP0uqvMc50g");'></div>
+<div class="flex flex-col overflow-hidden">
+<h1 class="text-white text-base font-bold leading-none truncate">Cloudflare</h1>
+<p class="text-[#93bfc8] text-xs font-normal leading-normal truncate">Workers Workflows</p>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-2 flex-1 overflow-y-auto">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<p class="text-sm font-medium leading-normal">Overview</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-dark-lighter text-primary">
+<span class="material-symbols-outlined text-[20px] fill-1">account_tree</span>
+<p class="text-sm font-medium leading-normal">Workflows</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+<p class="text-sm font-medium leading-normal">Deployments</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<p class="text-sm font-medium leading-normal">Settings</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-surface-dark-lighter hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<p class="text-sm font-medium leading-normal">Logs</p>
+</div>
+</div>
+<div class="p-4 border-t border-border-dark">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<p class="text-sm font-medium leading-normal">Sign Out</p>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col h-full relative overflow-hidden bg-background-dark">
+<header class="flex flex-col z-10 bg-surface-dark border-b border-border-dark shadow-sm shrink-0">
+<div class="flex items-center justify-between px-6 py-3 border-b border-border-dark/50">
+<div class="flex items-center gap-2 text-sm">
+<a class="text-[#93bfc8] hover:text-primary transition-colors" href="#">Workflows</a>
+<span class="text-slate-600">/</span>
+<a class="text-[#93bfc8] hover:text-primary transition-colors" href="#">OrderProcessWorkflow</a>
+<span class="text-slate-600">/</span>
+<span class="text-white font-medium">#exe_9f8a7d</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter hover:bg-[#2f4d54] border border-border-dark text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+                        Replay
+                    </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-dark-lighter hover:bg-[#2f4d54] border border-border-dark text-slate-300 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+                        Logs
+                    </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-xs font-bold transition-colors">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+                        Cancel
+                    </button>
+</div>
+</div>
+<div class="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-3">
+<h2 class="text-white text-xl md:text-2xl font-bold tracking-tight">Workflow Execution</h2>
+<div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="text-primary text-xs font-bold uppercase tracking-wide">Running</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-xs text-[#93bfc8]">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                            Started 2 mins ago
+                        </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">public</span>
+                            Env: Production
+                        </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                            Trigger: HTTP Request
+                        </span>
+</div>
+</div>
+<div class="w-full md:w-64 flex flex-col gap-2">
+<div class="flex justify-between text-xs font-medium text-slate-400">
+<span>Progress</span>
+<span class="text-white">45%</span>
+</div>
+<div class="h-2 w-full bg-surface-dark-lighter rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 45%"></div>
+</div>
+</div>
+</div>
+</header>
+<div class="flex-1 relative w-full h-full overflow-hidden bg-background-dark flex flex-col">
+<div class="absolute top-6 right-6 z-20">
+<div class="bg-surface-dark border border-border-dark rounded-lg p-1 flex gap-1 shadow-lg">
+<button class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter/50 rounded transition-colors">Graph</button>
+<button class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter/50 rounded transition-colors">Timeline</button>
+<button class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter/50 rounded transition-colors">Metrics</button>
+<button class="px-3 py-1.5 bg-surface-dark-lighter rounded text-xs font-medium text-white shadow-sm flex items-center gap-1">JSON</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-10">
+<div class="max-w-6xl mx-auto w-full pb-20 h-full flex flex-col">
+<div class="bg-surface-dark border border-border-dark rounded-lg flex flex-col h-full shadow-lg overflow-hidden">
+<div class="flex items-center justify-between px-4 py-3 border-b border-border-dark bg-surface-dark-lighter/20 shrink-0">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 px-2 py-1 rounded bg-surface-dark-lighter/50 border border-border-dark">
+<span class="material-symbols-outlined text-slate-400 text-[16px]">data_object</span>
+<span class="text-xs font-mono text-slate-200">state.json</span>
+</div>
+<span class="text-xs text-slate-500 hidden sm:inline-block">Read-only view of execution state</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter rounded transition-colors border border-transparent hover:border-border-dark">
+<span class="material-symbols-outlined text-[14px]">unfold_more</span>
+                                Expand All
+                            </button>
+<button class="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-slate-400 hover:text-white hover:bg-surface-dark-lighter rounded transition-colors border border-transparent hover:border-border-dark">
+<span class="material-symbols-outlined text-[14px]">unfold_less</span>
+                                Collapse All
+                            </button>
+<div class="w-px h-4 bg-border-dark mx-1"></div>
+<button class="p-1.5 text-slate-400 hover:text-white hover:bg-surface-dark-lighter rounded transition-colors" title="Copy to Clipboard">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+<button class="p-1.5 text-slate-400 hover:text-white hover:bg-surface-dark-lighter rounded transition-colors" title="Download JSON">
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-auto p-4 md:p-6 font-mono text-xs md:text-sm leading-relaxed text-slate-300 selection:bg-primary/20 bg-[#0d1619]">
+<div class="flex flex-col">
+<span class="text-slate-500">{</span>
+<div class="pl-4 border-l border-slate-800 hover:border-slate-700 transition-colors">
+<div class="flex gap-2">
+<span class="json-key">"id"</span>: <span class="json-string">"exe_9f8a7d"</span>,
+                                    </div>
+<div class="flex gap-2">
+<span class="json-key">"workflowName"</span>: <span class="json-string">"OrderProcessWorkflow"</span>,
+                                    </div>
+<div class="flex gap-2">
+<span class="json-key">"status"</span>: <span class="json-string">"RUNNING"</span>,
+                                    </div>
+<div class="flex gap-2">
+<span class="json-key">"startedAt"</span>: <span class="json-string">"2023-10-27T14:32:00.000Z"</span>,
+                                    </div>
+<div class="flex gap-2">
+<span class="json-key">"environment"</span>: <span class="json-string">"production"</span>,
+                                    </div>
+</div>
+<details class="group my-1" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="json-key">"trigger"</span>: <span class="text-slate-500">{</span>
+<span class="text-xs text-slate-600 ml-2 group-open:hidden">...</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2">
+<span class="json-key">"type"</span>: <span class="json-string">"http_request"</span>,
+                                        </div>
+<div class="flex gap-2">
+<span class="json-key">"method"</span>: <span class="json-string">"POST"</span>,
+                                        </div>
+<details class="group" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="json-key">"headers"</span>: <span class="text-slate-500">{</span>
+<span class="text-xs text-slate-600 ml-2 group-open:hidden">...</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2"><span class="json-key">"content-type"</span>: <span class="json-string">"application/json"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"x-request-id"</span>: <span class="json-string">"req_123456789"</span></div>
+</div>
+<div class="pl-1"><span class="text-slate-500">},</span></div>
+</details>
+<details class="group">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="json-key">"payload"</span>: <span class="text-slate-500">{</span>
+<span class="text-xs text-slate-600 ml-2 group-open:hidden">...</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2"><span class="json-key">"orderId"</span>: <span class="json-number">10293</span>,</div>
+<div class="flex gap-2"><span class="json-key">"userId"</span>: <span class="json-string">"u_8821"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"items"</span>: <span class="text-slate-500">[ ... ]</span></div>
+</div>
+<div class="pl-1"><span class="text-slate-500">}</span></div>
+</details>
+</div>
+<div class="pl-1"><span class="text-slate-500">},</span></div>
+</details>
+<details class="group my-1" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="json-key">"context"</span>: <span class="text-slate-500">{</span>
+<span class="text-xs text-slate-600 ml-2 group-open:hidden">...</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2">
+<span class="json-key">"userValidated"</span>: <span class="json-bool">true</span>,
+                                        </div>
+<div class="flex gap-2">
+<span class="json-key">"inventoryChecked"</span>: <span class="json-bool">true</span>,
+                                        </div>
+<div class="flex gap-2">
+<span class="json-key">"paymentStatus"</span>: <span class="json-string">"processing"</span>,
+                                        </div>
+<div class="flex gap-2">
+<span class="json-key">"retryCount"</span>: <span class="json-number">2</span>,
+                                        </div>
+</div>
+<div class="pl-1"><span class="text-slate-500">},</span></div>
+</details>
+<details class="group my-1" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="json-key">"steps"</span>: <span class="text-slate-500">[</span>
+<span class="text-xs text-slate-600 ml-2 group-open:hidden">...</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<details class="group" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="text-slate-500">{</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2"><span class="json-key">"name"</span>: <span class="json-string">"Validate User"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"status"</span>: <span class="json-string">"SUCCESS"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"durationMs"</span>: <span class="json-number">230</span>,</div>
+<div class="flex gap-2"><span class="json-key">"output"</span>: <span class="json-string">"valid"</span></div>
+</div>
+<div class="pl-1"><span class="text-slate-500">},</span></div>
+</details>
+<details class="group" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="text-slate-500">{</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800">
+<div class="flex gap-2"><span class="json-key">"name"</span>: <span class="json-string">"Check Stock"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"status"</span>: <span class="json-string">"SUCCESS"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"durationMs"</span>: <span class="json-number">85</span>,</div>
+<div class="flex gap-2"><span class="json-key">"output"</span>: <span class="json-bool">true</span></div>
+</div>
+<div class="pl-1"><span class="text-slate-500">},</span></div>
+</details>
+<details class="group" open="">
+<summary class="cursor-pointer hover:bg-white/5 -ml-4 pl-4 py-0.5 rounded select-none flex items-center gap-1">
+<span class="material-symbols-outlined arrow text-[12px] text-slate-500 transition-transform duration-200">arrow_forward_ios</span>
+<span class="text-slate-500">{</span>
+</summary>
+<div class="pl-4 ml-1 border-l border-slate-800 bg-white/[0.02]">
+<div class="flex gap-2"><span class="json-key">"name"</span>: <span class="json-string">"Charge Payment"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"status"</span>: <span class="json-string">"RUNNING"</span>,</div>
+<div class="flex gap-2"><span class="json-key">"attempt"</span>: <span class="json-number">2</span>,</div>
+<div class="flex gap-2"><span class="json-key">"error"</span>: <span class="json-null">null</span></div>
+</div>
+<div class="pl-1"><span class="text-slate-500">}</span></div>
+</details>
+</div>
+<div class="pl-1"><span class="text-slate-500">]</span></div>
+</details>
+<div class="flex">
+<span class="text-slate-500">}</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
